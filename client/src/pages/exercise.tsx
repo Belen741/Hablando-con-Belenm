@@ -13,7 +13,7 @@ import {
   Play
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
-import { getExerciseData, analyzeGrammar } from "@/lib/exercises";
+import { getExerciseData } from "@/lib/exercises";
 
 export default function Exercise() {
   const [match, params] = useRoute("/exercise/:tense");
@@ -22,7 +22,6 @@ export default function Exercise() {
   const [writtenResponse, setWrittenResponse] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [exerciseData, setExerciseData] = useState(getExerciseData(tense));
-  const [grammarAnalysis, setGrammarAnalysis] = useState<any>(null);
   
   const {
     isRecording,
@@ -47,9 +46,6 @@ export default function Exercise() {
       return;
     }
     
-    // Analizar gramática de la transcripción
-    const analysis = analyzeGrammar(transcript, tense);
-    setGrammarAnalysis(analysis);
     setShowFeedback(true);
   };
 
@@ -58,7 +54,6 @@ export default function Exercise() {
     setWrittenResponse("");
     resetTranscript();
     setShowFeedback(false);
-    setGrammarAnalysis(null);
   };
 
   useEffect(() => {
@@ -66,7 +61,6 @@ export default function Exercise() {
     setWrittenResponse("");
     resetTranscript();
     setShowFeedback(false);
-    setGrammarAnalysis(null);
   }, [tense, resetTranscript]);
 
   return (
@@ -102,10 +96,10 @@ export default function Exercise() {
               <span className="text-2xl">❓</span>
             </div>
             <h3 className="text-2xl font-semibold text-gray-800 mb-4">
-              {exerciseData.question}
+              Ejercicio de {exerciseData.name}
             </h3>
             <p className="text-gray-600">
-              {exerciseData.hint}
+              Completa ambas secciones: escritura y grabación de voz
             </p>
           </div>
         </CardContent>
