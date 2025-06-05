@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Categories from "@/pages/categories";
 import GrammarTimes from "@/pages/grammar-times";
 import Exercise from "@/pages/exercise";
+import Responses from "@/pages/responses";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
           <Route path="/categories" component={Categories} />
           <Route path="/grammar-times" component={GrammarTimes} />
           <Route path="/exercise/:tense" component={Exercise} />
+          <Route path="/respuestas" component={Responses} />
           <Route component={NotFound} />
         </Switch>
       </main>

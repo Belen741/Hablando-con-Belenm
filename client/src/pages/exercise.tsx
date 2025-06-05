@@ -3,6 +3,7 @@ import { Link, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { 
   ArrowLeft, 
   PenTool, 
@@ -10,19 +11,25 @@ import {
   Square, 
   CheckCircle, 
   RefreshCw,
-  Play
+  Play,
+  User
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { getExerciseData } from "@/lib/exercises";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Exercise() {
   const [match, params] = useRoute("/exercise/:tense");
   const tense = params?.tense || "presente";
   
+  const [studentName, setStudentName] = useState("");
   const [writtenResponse, setWrittenResponse] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [exerciseData, setExerciseData] = useState(getExerciseData(tense));
+  
+  const queryClient = useQueryClient();
   
   const {
     isRecording: isSpeechRecording,
@@ -47,7 +54,43 @@ export default function Exercise() {
 
   const wordCount = writtenResponse.trim().split(/\s+/).filter(word => word.length > 0).length;
 
-  const handleSubmit = () => {
+  // Función para convertir audio blob a base64
+  const audioToBase64 = (audioBlob: Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(audioBlob);
+    });
+  };
+
+  const saveResponseMutation = useMutation({
+    mutationFn: async (responseData: any) => {
+      const response = await fetch("/api/responses", {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(responseData),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save response');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/responses'] });
+    },
+  });
+
+  const handleSubmit = async () => {
+    if (!studentName.trim()) {
+      alert("Por favor, ingresa tu nombre antes de continuar.");
+      return;
+    }
+
     if (wordCount < 5) {
       alert("Por favor, escribe al menos 5 palabras en tu respuesta.");
       return;
@@ -57,8 +100,30 @@ export default function Exercise() {
       alert("Por favor, graba tu respuesta antes de enviar.");
       return;
     }
-    
-    setShowFeedback(true);
+
+    try {
+      // Convertir audio a base64
+      const audioBase64 = await audioToBase64(audioBlob);
+      
+      // Preparar datos para guardar
+      const responseData = {
+        studentName: studentName.trim(),
+        tense,
+        writingQuestion: exerciseData.writingQuestion,
+        speakingQuestion: exerciseData.speakingQuestion,
+        writtenResponse: writtenResponse.trim(),
+        transcription: transcript || "",
+        audioData: audioBase64,
+      };
+
+      // Guardar en la base de datos
+      await saveResponseMutation.mutateAsync(responseData);
+      
+      setShowFeedback(true);
+    } catch (error) {
+      console.error("Error saving response:", error);
+      alert("Error al guardar la respuesta. Por favor, inténtalo de nuevo.");
+    }
   };
 
   const generateNewQuestion = () => {
@@ -101,6 +166,27 @@ export default function Exercise() {
           </div>
         </div>
       </div>
+
+      {/* Student Name Input */}
+      <Card className="mb-8">
+        <CardContent className="p-6">
+          <div className="flex items-center mb-4">
+            <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
+              <User className="text-blue-600 w-5 h-5" />
+            </div>
+            <h4 className="text-xl font-semibold text-gray-800">
+              Información del Estudiante
+            </h4>
+          </div>
+          <Input
+            type="text"
+            placeholder="Escribe tu nombre completo aquí..."
+            value={studentName}
+            onChange={(e) => setStudentName(e.target.value)}
+            className="text-lg"
+          />
+        </CardContent>
+      </Card>
 
       {/* Question Card */}
       <Card className="mb-8">
