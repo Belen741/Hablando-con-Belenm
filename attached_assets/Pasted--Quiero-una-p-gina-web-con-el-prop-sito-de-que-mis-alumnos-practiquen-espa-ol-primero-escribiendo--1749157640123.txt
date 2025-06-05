@@ -1,0 +1,38 @@
+•	Quiero una página web con el propósito de que mis alumnos practiquen español, primero escribiendo y después respondiendo a preguntas pero grabando su voz, que todas las páginas tengan un logo azul que diga “hablando con Belén”  con estas características:
+•	Una página de inicio:
+Un botón donde diga practicar, cuando presionas el botón “practicar” se abre otra página donde estén 3 botones:
+•	“Practicar por tiempo gramatical”
+•	“Practicar por otro tema gramatical”
+•	“Practicar por temas de interés”
+Cuando le des clic en “practicar por tema gramatical” te abra otra página con estos botones
+“presente simple”, “pretérito indefinido” “Futuro próximo”
+
+
+
+
+Crea una aplicación web educativa para que mis alumnos practiquen español, con las siguientes características:
+1. Página de inicio (index.html)
+•	Un logo azul que diga "Hablando con Belén", siempre visible en la esquina superior izquierda.
+•	Un botón grande que diga “Practicar”.
+•	Al hacer clic en “Practicar”, redirige a una nueva página con tres botones:
+o	“Practicar por tiempo gramatical”
+o	“Practicar por otro tema gramatical”
+o	“Practicar por temas de interés”
+2. Página de práctica por tiempo gramatical (tiempos.html)
+•	Muestra botones: “Presente simple”, “Pretérito indefinido” y “Futuro próximo”.
+•	Cada botón redirige a una página con un ejercicio específico (puede ser el mismo por ahora como ejemplo).
+3. Página de ejercicio (ejercicio.html)
+•	Muestra una pregunta (ej: ¿Qué hiciste ayer?).
+•	Primera sección: Un campo de texto para que el alumno escriba su respuesta.
+•	Segunda sección: Un botón para grabar su voz, usando el micrófono del navegador.
+•	Una vez grabado, mostrar la transcripción automática (usando Web Speech API).
+•	Añadir una caja de texto donde se muestre un pequeño feedback automático (puede ser fijo por ahora).
+4. Diseño
+•	Usar colores suaves y fondo blanco.
+•	Botones grandes y claros.
+•	Siempre mostrar el logo “Hablando con Belén” en la parte superior de todas las páginas.
+5. Funcionalidad técnica
+•	Implementar grabación de voz y transcripción usando la Web Speech API de JavaScript.
+•	No es necesario guardar en servidor (todo puede ser local).
+•	Usa HTML, CSS y JavaScript puro (sin frameworks por ahora).
+Por favor, genera todos los archivos necesarios (HTML, CSS, JS) con una estructura clara y funcional.
