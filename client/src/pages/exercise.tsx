@@ -75,7 +75,7 @@ export default function Exercise() {
     resetTranscript();
     resetRecording();
     setShowFeedback(false);
-  }, [tense, resetTranscript, resetRecording]);
+  }, [tense]); // Solo ejecutar cuando cambie el tiempo verbal
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
