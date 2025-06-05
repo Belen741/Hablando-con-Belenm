@@ -117,6 +117,15 @@ export default function Exercise() {
             </h4>
           </div>
           
+          <div className="mb-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+            <h5 className="font-semibold text-blue-800 mb-2">
+              {exerciseData.writingQuestion}
+            </h5>
+            <p className="text-blue-700 text-sm">
+              {exerciseData.writingHint}
+            </p>
+          </div>
+          
           <Textarea
             value={writtenResponse}
             onChange={(e) => setWrittenResponse(e.target.value)}
@@ -141,6 +150,15 @@ export default function Exercise() {
             <h4 className="text-xl font-semibold text-gray-800">
               2. Graba tu respuesta
             </h4>
+          </div>
+          
+          <div className="mb-6 p-4 bg-orange-50 border-l-4 border-orange-500 rounded">
+            <h5 className="font-semibold text-orange-800 mb-2">
+              {exerciseData.speakingQuestion}
+            </h5>
+            <p className="text-orange-700 text-sm">
+              {exerciseData.speakingHint}
+            </p>
           </div>
 
           {!isSupported && (
@@ -216,95 +234,39 @@ export default function Exercise() {
         </CardContent>
       </Card>
 
-      {/* Grammar Feedback Section */}
-      {showFeedback && grammarAnalysis && (
-        <Card className="mb-8 feedback-appear border-blue-200 bg-blue-50">
+      {/* Simple Feedback Section */}
+      {showFeedback && (
+        <Card className="mb-8 feedback-appear border-green-200 bg-green-50">
           <CardContent className="p-8">
             <div className="flex items-center mb-6">
-              <div className="bg-blue-500 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
+              <div className="bg-green-500 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
                 <CheckCircle className="text-white w-5 h-5" />
               </div>
-              <h4 className="text-xl font-semibold text-blue-800">
-                Corrección Gramatical
+              <h4 className="text-xl font-semibold text-green-800">
+                ¡Ejercicio Completado!
               </h4>
             </div>
             
-            {/* Transcripción Original */}
-            <div className="mb-6">
-              <h5 className="font-semibold text-gray-800 mb-3">
-                Tu respuesta oral:
-              </h5>
-              <div className="bg-gray-100 rounded-lg p-4 border-l-4 border-gray-400">
-                <p className="text-gray-700 italic">"{transcript}"</p>
-              </div>
-            </div>
-
-            {/* Errores Encontrados */}
-            {grammarAnalysis.errors.length > 0 && (
+            {/* Transcripción */}
+            {transcript && (
               <div className="mb-6">
-                <h5 className="font-semibold text-red-700 mb-4">
-                  Errores encontrados:
-                </h5>
-                <div className="space-y-4">
-                  {grammarAnalysis.errors.map((error: any, index: number) => (
-                    <div key={index} className="bg-white rounded-lg p-4 border border-red-200">
-                      <div className="grid md:grid-cols-2 gap-4 mb-3">
-                        <div>
-                          <p className="text-sm font-medium text-red-800 mb-1">❌ Incorrecto:</p>
-                          <p className="bg-red-100 text-red-800 px-3 py-1 rounded text-sm font-mono">
-                            {error.original}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-green-800 mb-1">✓ Correcto:</p>
-                          <p className="bg-green-100 text-green-800 px-3 py-1 rounded text-sm font-mono">
-                            {error.corrected}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="border-t pt-3">
-                        <p className="text-sm text-gray-700">
-                          <span className="font-medium">Explicación:</span> {error.explanation}
-                        </p>
-                        <span className="inline-block mt-2 px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
-                          {error.type === 'verb' ? 'Verbo' : 
-                           error.type === 'article' ? 'Artículo' :
-                           error.type === 'pronoun' ? 'Pronombre' :
-                           error.type === 'preposition' ? 'Preposición' :
-                           error.type === 'adjective' ? 'Adjetivo' : 'Ortografía'}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Aspectos Positivos */}
-            {grammarAnalysis.positiveAspects.length > 0 && (
-              <div className="mb-6">
-                <h5 className="font-semibold text-green-700 mb-3">
-                  Aspectos positivos:
+                <h5 className="font-semibold text-gray-800 mb-3">
+                  Tu respuesta oral:
                 </h5>
                 <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
-                  <ul className="text-green-700 space-y-1">
-                    {grammarAnalysis.positiveAspects.map((aspect: string, index: number) => (
-                      <li key={index} className="flex items-center">
-                        <span className="text-green-500 mr-2">✓</span>
-                        {aspect}
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="text-gray-700 italic">"{transcript}"</p>
                 </div>
               </div>
             )}
-
-            {/* Feedback General */}
-            <div className="bg-white rounded-lg p-4 border-l-4 border-blue-500">
-              <h6 className="font-semibold text-blue-800 mb-2">
-                Evaluación general:
+            
+            {/* Mensaje de completado */}
+            <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
+              <h6 className="font-semibold text-green-800 mb-2">
+                ¡Muy bien!
               </h6>
-              <p className="text-blue-700">{grammarAnalysis.overallFeedback}</p>
+              <p className="text-green-700">
+                Has completado el ejercicio de {exerciseData.name}. Has practicado tanto la escritura como la expresión oral.
+              </p>
             </div>
           </CardContent>
         </Card>
