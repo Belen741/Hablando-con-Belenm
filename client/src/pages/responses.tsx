@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Search, Calendar, User, FileText, Mic } from "lucide-react";
+import { ArrowLeft, Search, Calendar, User, FileText, Mic, Trash2 } from "lucide-react";
 import { Link } from "wouter";
+import TeacherLogin from "./teacher-login";
 
 interface Response {
   id: number;
@@ -21,14 +22,50 @@ interface Response {
 
 export default function Responses() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: responses, isLoading, error } = useQuery({
     queryKey: ['/api/responses'],
+    enabled: isAuthenticated,
   });
+
+  const deleteResponseMutation = useMutation({
+    mutationFn: async (responseId: number) => {
+      const response = await fetch(`/api/responses/${responseId}`, {
+        method: "DELETE",
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete response');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/responses'] });
+    },
+  });
+
+  const handleDeleteResponse = async (responseId: number, studentName: string) => {
+    if (confirm(`¿Estás segura de que quieres eliminar la respuesta de ${studentName}? Esta acción no se puede deshacer.`)) {
+      try {
+        await deleteResponseMutation.mutateAsync(responseId);
+      } catch (error) {
+        console.error("Error deleting response:", error);
+        alert("Error al eliminar la respuesta. Por favor, inténtalo de nuevo.");
+      }
+    }
+  };
 
   const filteredResponses = Array.isArray(responses) ? responses.filter((response: Response) =>
     response.studentName.toLowerCase().includes(searchTerm.toLowerCase())
   ) : [];
+
+  // Si no está autenticado, mostrar la pantalla de login
+  if (!isAuthenticated) {
+    return <TeacherLogin onAccessGranted={() => setIsAuthenticated(true)} />;
+  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('es-ES', {
@@ -140,6 +177,16 @@ export default function Responses() {
                       <Calendar className="w-4 h-4 mr-1" />
                       {formatDate(response.createdAt)}
                     </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDeleteResponse(response.id, response.studentName)}
+                      className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
+                      disabled={deleteResponseMutation.isPending}
+                    >
+                      <Trash2 className="w-4 h-4 mr-1" />
+                      Borrar
+                    </Button>
                   </div>
                 </div>
               </CardHeader>

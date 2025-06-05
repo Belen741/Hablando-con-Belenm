@@ -10,6 +10,7 @@ export interface IStorage {
   createResponse(response: InsertResponse): Promise<Response>;
   getAllResponses(): Promise<Response[]>;
   getResponsesByStudent(studentName: string): Promise<Response[]>;
+  deleteResponse(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -69,6 +70,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.responses.values())
       .filter(response => response.studentName === studentName)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async deleteResponse(id: number): Promise<boolean> {
+    return this.responses.delete(id);
   }
 }
 
