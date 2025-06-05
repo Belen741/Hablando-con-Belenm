@@ -26,9 +26,9 @@ export default function Responses() {
     queryKey: ['/api/responses'],
   });
 
-  const filteredResponses = responses?.filter((response: Response) =>
+  const filteredResponses = Array.isArray(responses) ? responses.filter((response: Response) =>
     response.studentName.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  ) : [];
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('es-ES', {

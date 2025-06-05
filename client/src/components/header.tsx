@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, GraduationCap } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Header() {
   const [location] = useLocation();
@@ -39,6 +40,12 @@ export default function Header() {
             <span className="text-sm text-gray-600">
               {getBreadcrumb()}
             </span>
+            <Link href="/respuestas">
+              <Button variant="outline" size="sm" className="text-blue-600 border-blue-600 hover:bg-blue-50">
+                <GraduationCap className="w-4 h-4 mr-2" />
+                Para Maestras
+              </Button>
+            </Link>
           </nav>
         </div>
       </div>
