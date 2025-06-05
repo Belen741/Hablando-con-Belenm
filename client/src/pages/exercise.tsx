@@ -13,6 +13,7 @@ import {
   Play
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { getExerciseData } from "@/lib/exercises";
 
 export default function Exercise() {
@@ -24,14 +25,25 @@ export default function Exercise() {
   const [exerciseData, setExerciseData] = useState(getExerciseData(tense));
   
   const {
-    isRecording,
+    isRecording: isSpeechRecording,
     transcript,
+    startRecording: startSpeechRecording,
+    stopRecording: stopSpeechRecording,
+    resetTranscript,
+    isSupported: isSpeechSupported,
+    error: speechError
+  } = useSpeechRecognition();
+
+  const {
+    isRecording,
+    audioBlob,
+    audioUrl,
+    error: audioError,
+    isSupported: isAudioSupported,
     startRecording,
     stopRecording,
-    resetTranscript,
-    isSupported,
-    error
-  } = useSpeechRecognition();
+    resetRecording
+  } = useAudioRecorder();
 
   const wordCount = writtenResponse.trim().split(/\s+/).filter(word => word.length > 0).length;
 
@@ -41,7 +53,7 @@ export default function Exercise() {
       return;
     }
     
-    if (!transcript.trim()) {
+    if (!audioBlob) {
       alert("Por favor, graba tu respuesta antes de enviar.");
       return;
     }
@@ -53,6 +65,7 @@ export default function Exercise() {
     setExerciseData(getExerciseData(tense));
     setWrittenResponse("");
     resetTranscript();
+    resetRecording();
     setShowFeedback(false);
   };
 
@@ -60,8 +73,9 @@ export default function Exercise() {
     setExerciseData(getExerciseData(tense));
     setWrittenResponse("");
     resetTranscript();
+    resetRecording();
     setShowFeedback(false);
-  }, [tense, resetTranscript]);
+  }, [tense, resetTranscript, resetRecording]);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -161,68 +175,67 @@ export default function Exercise() {
             </p>
           </div>
 
-          {!isSupported && (
+          {!isAudioSupported && (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
               <p className="text-amber-800">
-                El reconocimiento de voz no está disponible en este navegador. 
+                La grabación de audio no está disponible en este navegador. 
                 Por favor, usa Chrome, Edge o Safari.
               </p>
             </div>
           )}
 
-          {error && (
+          {audioError && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
               <p className="text-red-800">
-                Error: {error}. Asegúrate de permitir el acceso al micrófono.
+                Error: {audioError}. Asegúrate de permitir el acceso al micrófono.
               </p>
             </div>
           )}
 
           <div className="text-center mb-6">
-            <Button
-              onClick={isRecording ? stopRecording : startRecording}
-              disabled={!isSupported}
-              className={`font-semibold py-4 px-8 rounded-full text-lg btn-hover ${
-                isRecording 
-                  ? "bg-gray-500 hover:bg-gray-600" 
-                  : "bg-red-500 hover:bg-red-600"
-              } text-white`}
-            >
-              {isRecording ? (
-                <>
-                  <Square className="mr-3 w-5 h-5" />
-                  Detener Grabación
-                </>
-              ) : (
-                <>
-                  <Mic className="mr-3 w-5 h-5" />
-                  Empezar Grabación
-                </>
-              )}
-            </Button>
+            <div className="flex justify-center gap-4">
+              <Button
+                onClick={startRecording}
+                disabled={!isAudioSupported || isRecording}
+                className="font-semibold py-4 px-8 text-lg btn-hover bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white"
+              >
+                🎤 Empezar a grabar
+              </Button>
+              
+              <Button
+                onClick={stopRecording}
+                disabled={!isRecording}
+                className="font-semibold py-4 px-8 text-lg btn-hover bg-gray-500 hover:bg-gray-600 disabled:bg-gray-300 text-white"
+              >
+                ✅ Detener grabación
+              </Button>
+            </div>
             
             {isRecording && (
-              <div className="mt-4 text-red-600">
+              <div className="mt-6 text-red-600">
                 <div className="flex items-center justify-center">
                   <div className="recording-pulse bg-red-500 w-3 h-3 rounded-full mr-2" />
-                  Grabando...
+                  <span className="font-medium">Grabando... Sigue hablando</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Transcription */}
-          {transcript && (
+          {/* Audio Player */}
+          {audioUrl && (
             <div className="mb-6">
               <h5 className="font-semibold text-gray-800 mb-3">
-                Transcripción automática:
+                Tu grabación de audio:
               </h5>
-              <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-500">
-                <p className="text-gray-700">{transcript}</p>
+              <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-green-500">
+                <audio controls className="w-full">
+                  <source src={audioUrl} type="audio/webm" />
+                  Tu navegador no soporta la reproducción de audio.
+                </audio>
               </div>
               <Button
                 variant="ghost"
-                onClick={resetTranscript}
+                onClick={resetRecording}
                 className="mt-2 text-blue-600 hover:text-blue-700"
                 size="sm"
               >
