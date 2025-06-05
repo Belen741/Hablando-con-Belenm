@@ -1,13 +1,43 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertResponseSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Guardar respuesta del estudiante
+  app.post("/api/responses", async (req, res) => {
+    try {
+      const validatedData = insertResponseSchema.parse(req.body);
+      const response = await storage.createResponse(validatedData);
+      res.json(response);
+    } catch (error) {
+      console.error("Error saving response:", error);
+      res.status(400).json({ error: "Invalid response data" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Obtener todas las respuestas para la maestra
+  app.get("/api/responses", async (req, res) => {
+    try {
+      const responses = await storage.getAllResponses();
+      res.json(responses);
+    } catch (error) {
+      console.error("Error fetching responses:", error);
+      res.status(500).json({ error: "Failed to fetch responses" });
+    }
+  });
+
+  // Obtener respuestas por estudiante
+  app.get("/api/responses/:studentName", async (req, res) => {
+    try {
+      const { studentName } = req.params;
+      const responses = await storage.getResponsesByStudent(studentName);
+      res.json(responses);
+    } catch (error) {
+      console.error("Error fetching student responses:", error);
+      res.status(500).json({ error: "Failed to fetch student responses" });
+    }
+  });
 
   const httpServer = createServer(app);
 
