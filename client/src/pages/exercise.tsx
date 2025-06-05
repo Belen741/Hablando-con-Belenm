@@ -260,14 +260,17 @@ export default function Exercise() {
               </h4>
             </div>
             
-            {/* Transcripción */}
-            {transcript && (
+            {/* Audio grabado */}
+            {audioUrl && (
               <div className="mb-6">
                 <h5 className="font-semibold text-gray-800 mb-3">
                   Tu respuesta oral:
                 </h5>
                 <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
-                  <p className="text-gray-700 italic">"{transcript}"</p>
+                  <audio controls className="w-full">
+                    <source src={audioUrl} type="audio/webm" />
+                    Tu navegador no soporta la reproducción de audio.
+                  </audio>
                 </div>
               </div>
             )}
