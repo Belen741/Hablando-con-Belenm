@@ -43,7 +43,9 @@ export default function TopicPractice() {
     audioBlob,
     startRecording,
     stopRecording,
-    resetRecording
+    resetRecording,
+    error: audioError,
+    isSupported: audioSupported
   } = useAudioRecorder();
 
   const saveTopicResponseMutation = useMutation({
@@ -76,9 +78,26 @@ export default function TopicPractice() {
     });
   };
 
-  const handleStartRecording = () => {
-    startRecording();
-    startSpeechRecording();
+  const handleStartRecording = async () => {
+    console.log("Iniciando grabación para:", {
+      courseId,
+      topicId,
+      studentName: studentName.trim(),
+      currentQuestion: currentQuestion
+    });
+    
+    if (!studentName.trim()) {
+      alert("Por favor, ingresa tu nombre antes de grabar.");
+      return;
+    }
+    
+    try {
+      await startRecording();
+      startSpeechRecording();
+    } catch (error) {
+      console.error("Error al iniciar grabación:", error);
+      alert("Error al iniciar la grabación. Verifica los permisos del micrófono.");
+    }
   };
 
   const handleStopRecording = () => {
@@ -264,6 +283,25 @@ export default function TopicPractice() {
               </Button>
             )}
           </div>
+
+          {/* Error de audio */}
+          {audioError && (
+            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="flex items-center text-red-800">
+                <span className="font-semibold mr-2">Error de grabación:</span>
+                <span>{audioError}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Soporte de audio */}
+          {!audioSupported && (
+            <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <div className="text-yellow-800">
+                <span className="font-semibold">Advertencia:</span> Tu navegador no soporta grabación de audio.
+              </div>
+            </div>
+          )}
 
           {isRecording && (
             <div className="text-center">
