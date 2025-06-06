@@ -20,12 +20,20 @@ export default function Home() {
           </div>
         </div>
         
-        <Link href="/categories">
-          <Button size="lg" className="btn-hover bg-blue-600 hover:bg-blue-700 text-white px-12 py-6 text-xl font-semibold">
-            <Play className="mr-3 w-5 h-5" />
-            Practicar
-          </Button>
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href="/categories">
+            <Button size="lg" className="btn-hover bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg font-semibold">
+              <Play className="mr-3 w-5 h-5" />
+              Practicar Gramática
+            </Button>
+          </Link>
+          <Link href="/courses">
+            <Button size="lg" variant="outline" className="border-orange-600 text-orange-600 hover:bg-orange-50 px-8 py-4 text-lg font-semibold">
+              <TrendingUp className="mr-3 w-5 h-5" />
+              Practicar por Temas
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Feature Cards */}

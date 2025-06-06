@@ -9,6 +9,9 @@ import Categories from "@/pages/categories";
 import GrammarTimes from "@/pages/grammar-times";
 import Exercise from "@/pages/exercise";
 import Responses from "@/pages/responses";
+import Courses from "@/pages/courses";
+import CourseTopics from "@/pages/course-topics";
+import TopicPractice from "@/pages/topic-practice";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +25,9 @@ function Router() {
           <Route path="/grammar-times" component={GrammarTimes} />
           <Route path="/exercise/:tense" component={Exercise} />
           <Route path="/respuestas" component={Responses} />
+          <Route path="/courses" component={Courses} />
+          <Route path="/course/:courseId/topics" component={CourseTopics} />
+          <Route path="/course/:courseId/topic/:topicId/practice" component={TopicPractice} />
           <Route component={NotFound} />
         </Switch>
       </main>
