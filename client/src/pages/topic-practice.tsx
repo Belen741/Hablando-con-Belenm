@@ -180,27 +180,39 @@ export default function TopicPractice() {
       </div>
 
       {/* Student Name Input */}
-      {!studentName && (
-        <Card className="mb-8">
-          <CardContent className="p-6">
-            <div className="flex items-center mb-4">
-              <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
-                <User className="text-blue-600 w-5 h-5" />
-              </div>
-              <h4 className="text-xl font-semibold text-gray-800">
-                Información del Estudiante
-              </h4>
+      <Card className="mb-8">
+        <CardContent className="p-6">
+          <div className="flex items-center mb-4">
+            <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
+              <User className="text-blue-600 w-5 h-5" />
             </div>
+            <h4 className="text-xl font-semibold text-gray-800">
+              Información del Estudiante
+            </h4>
+          </div>
+          <div onClick={(e) => e.stopPropagation()}>
             <Input
               type="text"
               placeholder="Escribe tu nombre completo aquí..."
               value={studentName}
-              onChange={(e) => setStudentName(e.target.value)}
+              onChange={(e) => {
+                e.stopPropagation();
+                setStudentName(e.target.value);
+              }}
+              onFocus={(e) => e.stopPropagation()}
+              onBlur={(e) => e.stopPropagation()}
               className="text-lg"
+              autoComplete="name"
+              disabled={!studentName.trim() && isRecording}
             />
-          </CardContent>
-        </Card>
-      )}
+          </div>
+          {studentName.trim() && (
+            <p className="text-sm text-green-600 mt-2">
+              ✓ Nombre guardado: {studentName}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Question Card */}
       <Card className="mb-8">
