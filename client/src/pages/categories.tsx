@@ -66,21 +66,24 @@ export default function Categories() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-lg transition-all duration-300 opacity-75">
+        <Card className="hover:shadow-lg transition-all duration-300 group">
           <CardContent className="p-6">
             <div className="text-center">
               <div className="w-16 h-16 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Heart className="text-orange-600 w-8 h-8" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-3">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3 group-hover:text-orange-600 transition-colors">
                 Practicar por temas de interés
               </h3>
               <p className="text-gray-600 mb-6">
                 Viajes, trabajo, cultura, comida y conversaciones del día a día
               </p>
-              <Button disabled className="w-full bg-gray-300 text-gray-500 cursor-not-allowed">
-                Próximamente
-              </Button>
+              <Link href="/courses" className="block">
+                <Button className="w-full bg-orange-600 hover:bg-orange-700 text-white">
+                  Comenzar
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
