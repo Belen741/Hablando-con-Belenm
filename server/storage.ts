@@ -1,4 +1,4 @@
-import { users, type User, type InsertUser, type Response, type InsertResponse } from "@shared/schema";
+import { users, type User, type InsertUser, type Response, type InsertResponse, type TopicResponse, type InsertTopicResponse } from "@shared/schema";
 
 // modify the interface with any CRUD methods
 // you might need
@@ -11,19 +11,26 @@ export interface IStorage {
   getAllResponses(): Promise<Response[]>;
   getResponsesByStudent(studentName: string): Promise<Response[]>;
   deleteResponse(id: number): Promise<boolean>;
+  createTopicResponse(response: InsertTopicResponse): Promise<TopicResponse>;
+  getAllTopicResponses(): Promise<TopicResponse[]>;
+  deleteTopicResponse(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private responses: Map<number, Response>;
+  private topicResponses: Map<number, TopicResponse>;
   private currentUserId: number;
   private currentResponseId: number;
+  private currentTopicResponseId: number;
 
   constructor() {
     this.users = new Map();
     this.responses = new Map();
+    this.topicResponses = new Map();
     this.currentUserId = 1;
     this.currentResponseId = 1;
+    this.currentTopicResponseId = 1;
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -74,6 +81,32 @@ export class MemStorage implements IStorage {
 
   async deleteResponse(id: number): Promise<boolean> {
     return this.responses.delete(id);
+  }
+
+  async createTopicResponse(insertTopicResponse: InsertTopicResponse): Promise<TopicResponse> {
+    const id = this.currentTopicResponseId++;
+    const topicResponse: TopicResponse = { 
+      id,
+      studentName: insertTopicResponse.studentName,
+      courseId: insertTopicResponse.courseId,
+      topicName: insertTopicResponse.topicName,
+      question: insertTopicResponse.question,
+      transcription: insertTopicResponse.transcription || "",
+      audioData: insertTopicResponse.audioData || null,
+      createdAt: new Date()
+    };
+    this.topicResponses.set(id, topicResponse);
+    return topicResponse;
+  }
+
+  async getAllTopicResponses(): Promise<TopicResponse[]> {
+    return Array.from(this.topicResponses.values()).sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+    );
+  }
+
+  async deleteTopicResponse(id: number): Promise<boolean> {
+    return this.topicResponses.delete(id);
   }
 }
 

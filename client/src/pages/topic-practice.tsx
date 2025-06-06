@@ -78,12 +78,12 @@ export default function TopicPractice() {
 
   const handleStartRecording = () => {
     startRecording();
-    startListening();
+    startSpeechRecording();
   };
 
   const handleStopRecording = () => {
     stopRecording();
-    stopListening();
+    stopSpeechRecording();
   };
 
   const handleSubmitAnswer = async () => {
