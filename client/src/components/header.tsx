@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { MessageCircle, GraduationCap } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
 
 export default function Header() {
   const [location] = useLocation();
@@ -30,10 +31,8 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <MessageCircle className="text-white w-6 h-6" />
-            </div>
-            <h1 className="text-xl font-bold text-blue-700">Hablando con Belén</h1>
+            <Logo size={40} />
+            <h1 className="text-xl font-bold" style={{ color: "#87CEEB" }}>Hablando con Belén</h1>
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
