@@ -198,40 +198,54 @@ export default function TopicPractice() {
         </div>
       </div>
 
-      {/* Student Name Input */}
-      <Card className="mb-8">
-        <CardContent className="p-6">
-          <div className="flex items-center mb-4">
-            <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
-              <User className="text-blue-600 w-5 h-5" />
+      {/* Student Name Input - Prominent Design */}
+      <div className="mb-12 text-center">
+        <Card className="border-4 border-orange-400 bg-gradient-to-r from-orange-50 to-yellow-50 shadow-xl">
+          <CardContent className="p-8">
+            <div className="mb-6">
+              <div className="text-6xl mb-4">✍️</div>
+              <h2 className="text-3xl font-bold text-orange-800 mb-2">
+                ¡Escribe tu nombre aquí antes de comenzar!
+              </h2>
+              <p className="text-lg text-orange-700 font-medium">
+                Es importante que sepamos quién eres para guardar tu progreso
+              </p>
             </div>
-            <h4 className="text-xl font-semibold text-gray-800">
-              Información del Estudiante
-            </h4>
-          </div>
-          <div onClick={(e) => e.stopPropagation()}>
-            <Input
-              type="text"
-              placeholder="Escribe tu nombre completo aquí..."
-              value={studentName}
-              onChange={(e) => {
-                e.stopPropagation();
-                setStudentName(e.target.value);
-              }}
-              onFocus={(e) => e.stopPropagation()}
-              onBlur={(e) => e.stopPropagation()}
-              className="text-lg"
-              autoComplete="name"
-              disabled={!studentName.trim() && isRecording}
-            />
-          </div>
-          {studentName.trim() && (
-            <p className="text-sm text-green-600 mt-2">
-              ✓ Nombre guardado: {studentName}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+            
+            <div className="max-w-md mx-auto" onClick={(e) => e.stopPropagation()}>
+              <Input
+                type="text"
+                placeholder="Tu nombre completo..."
+                value={studentName}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  setStudentName(e.target.value);
+                }}
+                onFocus={(e) => e.stopPropagation()}
+                onBlur={(e) => e.stopPropagation()}
+                className="text-xl text-center font-semibold border-3 border-orange-300 focus:border-orange-500 py-4 rounded-xl shadow-lg"
+                autoComplete="name"
+                disabled={!studentName.trim() && isRecording}
+              />
+            </div>
+            
+            {studentName.trim() ? (
+              <div className="mt-6 p-4 bg-green-100 border-2 border-green-300 rounded-xl">
+                <p className="text-lg font-bold text-green-800">
+                  ✅ ¡Perfecto! Hola, {studentName}
+                </p>
+                <p className="text-green-700">Ahora puedes comenzar a grabar</p>
+              </div>
+            ) : (
+              <div className="mt-6 p-4 bg-red-100 border-2 border-red-300 rounded-xl">
+                <p className="text-lg font-bold text-red-800">
+                  ⚠️ Necesitas escribir tu nombre para continuar
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Question Card */}
       <Card className="mb-8">

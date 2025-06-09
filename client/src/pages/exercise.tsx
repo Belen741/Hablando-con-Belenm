@@ -167,26 +167,48 @@ export default function Exercise() {
         </div>
       </div>
 
-      {/* Student Name Input */}
-      <Card className="mb-8">
-        <CardContent className="p-6">
-          <div className="flex items-center mb-4">
-            <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mr-4">
-              <User className="text-blue-600 w-5 h-5" />
+      {/* Student Name Input - Prominent Design */}
+      <div className="mb-12 text-center">
+        <Card className="border-4 border-blue-400 bg-gradient-to-r from-blue-50 to-cyan-50 shadow-xl">
+          <CardContent className="p-8">
+            <div className="mb-6">
+              <div className="text-6xl mb-4">✍️</div>
+              <h2 className="text-3xl font-bold text-blue-800 mb-2">
+                ¡Escribe tu nombre aquí antes de comenzar!
+              </h2>
+              <p className="text-lg text-blue-700 font-medium">
+                Es importante que sepamos quién eres para guardar tu progreso
+              </p>
             </div>
-            <h4 className="text-xl font-semibold text-gray-800">
-              Información del Estudiante
-            </h4>
-          </div>
-          <Input
-            type="text"
-            placeholder="Escribe tu nombre completo aquí..."
-            value={studentName}
-            onChange={(e) => setStudentName(e.target.value)}
-            className="text-lg"
-          />
-        </CardContent>
-      </Card>
+            
+            <div className="max-w-md mx-auto">
+              <Input
+                type="text"
+                placeholder="Tu nombre completo..."
+                value={studentName}
+                onChange={(e) => setStudentName(e.target.value)}
+                className="text-xl text-center font-semibold border-3 border-blue-300 focus:border-blue-500 py-4 rounded-xl shadow-lg"
+                autoComplete="name"
+              />
+            </div>
+            
+            {studentName.trim() ? (
+              <div className="mt-6 p-4 bg-green-100 border-2 border-green-300 rounded-xl">
+                <p className="text-lg font-bold text-green-800">
+                  ✅ ¡Perfecto! Hola, {studentName}
+                </p>
+                <p className="text-green-700">Ahora puedes comenzar el ejercicio</p>
+              </div>
+            ) : (
+              <div className="mt-6 p-4 bg-red-100 border-2 border-red-300 rounded-xl">
+                <p className="text-lg font-bold text-red-800">
+                  ⚠️ Necesitas escribir tu nombre para continuar
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Question Card */}
       <Card className="mb-8">
