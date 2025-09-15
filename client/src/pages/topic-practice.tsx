@@ -17,6 +17,12 @@ import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { getTopicById } from "@/lib/course-topics";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+// Detectar iOS
+const isIOS = () => {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+         (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
+};
+
 export default function TopicPractice() {
   const [match, params] = useRoute("/course/:courseId/topic/:topicId/practice");
   const courseId = parseInt(params?.courseId || "1");
@@ -50,30 +56,120 @@ export default function TopicPractice() {
 
   const saveTopicResponseMutation = useMutation({
     mutationFn: async (responseData: any) => {
-      const response = await fetch("/api/topic-responses", {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(responseData),
+      console.log('Enviando respuesta:', {
+        studentName: responseData.studentName,
+        audioSize: responseData.audioData ? responseData.audioData.length : 0,
+        iOS: isIOS(),
+        timestamp: new Date().toISOString()
       });
       
-      if (!response.ok) {
-        throw new Error('Failed to save topic response');
-      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), isIOS() ? 60000 : 30000); // Más tiempo para iOS
       
-      return response.json();
+      try {
+        const response = await fetch("/api/topic-responses", {
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(responseData),
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Error del servidor:', {
+            status: response.status,
+            statusText: response.statusText,
+            error: errorText,
+            iOS: isIOS()
+          });
+          
+          if (response.status === 413) {
+            throw new Error('El archivo de audio es muy grande. Inténtalo con una grabación más corta.');
+          } else if (response.status === 400) {
+            throw new Error('Datos inválidos. Verifica que hayas grabado correctamente.');
+          } else if (response.status >= 500) {
+            throw new Error('Error del servidor. Inténtalo de nuevo en unos momentos.');
+          } else {
+            throw new Error(`Error al guardar (${response.status}). ${isIOS() ? 'Si usas iPhone, intenta con WiFi.' : 'Verifica tu conexión.'}`);
+          }
+        }
+        
+        const result = await response.json();
+        console.log('Respuesta guardada exitosamente:', result);
+        return result;
+        
+      } catch (error: any) {
+        clearTimeout(timeoutId);
+        
+        if (error.name === 'AbortError') {
+          throw new Error(`Tiempo agotado. ${isIOS() ? 'Los iPhones a veces necesitan más tiempo. Inténtalo con WiFi.' : 'Verifica tu conexión e inténtalo de nuevo.'}`);
+        }
+        
+        console.error('Error en mutación:', {
+          name: error.name,
+          message: error.message,
+          iOS: isIOS()
+        });
+        
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/topic-responses'] });
     },
   });
 
+  // Validar tamaño de archivo (iOS tiene límites más estrictos)
+  const validateAudioSize = (blob: Blob): { isValid: boolean; error?: string } => {
+    const maxSize = isIOS() ? 10 * 1024 * 1024 : 50 * 1024 * 1024; // 10MB para iOS, 50MB para otros
+    
+    if (blob.size === 0) {
+      return { isValid: false, error: "La grabación de audio está vacía" };
+    }
+    
+    if (blob.size > maxSize) {
+      const sizeMB = Math.round(blob.size / (1024 * 1024));
+      const maxMB = Math.round(maxSize / (1024 * 1024));
+      return { 
+        isValid: false, 
+        error: `El archivo de audio es muy grande (${sizeMB}MB). Máximo permitido: ${maxMB}MB` 
+      };
+    }
+    
+    return { isValid: true };
+  };
+
   const audioToBase64 = (audioBlob: Blob): Promise<string> => {
     return new Promise((resolve, reject) => {
+      // Validar tamaño antes de convertir
+      const validation = validateAudioSize(audioBlob);
+      if (!validation.isValid) {
+        reject(new Error(validation.error));
+        return;
+      }
+      
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
+      
+      reader.onload = () => {
+        const result = reader.result as string;
+        console.log('Audio convertido a base64:', {
+          originalSize: audioBlob.size,
+          base64Size: result.length,
+          type: audioBlob.type,
+          iOS: isIOS()
+        });
+        resolve(result);
+      };
+      
+      reader.onerror = (error) => {
+        console.error('Error al convertir audio a base64:', error);
+        reject(new Error(`Error al procesar el audio: ${isIOS() ? 'Problema de compatibilidad con iOS' : 'Error de lectura'}`));
+      };
+      
       reader.readAsDataURL(audioBlob);
     });
   };
@@ -117,6 +213,9 @@ export default function TopicPractice() {
     }
 
     try {
+      // Mostrar indicador de carga
+      console.log('Iniciando envío de respuesta...');
+      
       const audioBase64 = await audioToBase64(audioBlob);
       
       const responseData = {
@@ -132,9 +231,31 @@ export default function TopicPractice() {
       
       setCompletedQuestions([...completedQuestions, currentQuestionIndex]);
       setShowFeedback(true);
-    } catch (error) {
-      console.error("Error saving topic response:", error);
-      alert("Error al guardar la respuesta. Por favor, inténtalo de nuevo.");
+      
+    } catch (error: any) {
+      console.error("Error completo al guardar:", {
+        error: error,
+        message: error.message,
+        stack: error.stack,
+        iOS: isIOS(),
+        audioBlob: audioBlob ? { size: audioBlob.size, type: audioBlob.type } : null
+      });
+      
+      let errorMessage = "Error al guardar la respuesta.";
+      
+      if (error.message.includes('muy grande')) {
+        errorMessage = error.message + " Intenta grabar una respuesta más corta.";
+      } else if (error.message.includes('vacía')) {
+        errorMessage = "La grabación está vacía. Intenta grabar de nuevo.";
+      } else if (error.message.includes('Tiempo agotado')) {
+        errorMessage = error.message;
+      } else if (error.message.includes('compatibilidad')) {
+        errorMessage = error.message + " Intenta reiniciar la página.";
+      } else {
+        errorMessage = `${error.message || 'Error desconocido.'} ${isIOS() ? 'Si usas iPhone, intenta con Safari y WiFi.' : 'Verifica tu conexión e inténtalo de nuevo.'}`;
+      }
+      
+      alert(errorMessage);
     }
   };
 
@@ -354,9 +475,13 @@ export default function TopicPractice() {
             onClick={handleSubmitAnswer}
             className="bg-green-600 hover:bg-green-700 text-white py-3"
             disabled={saveTopicResponseMutation.isPending}
+            data-testid="button-submit-response"
           >
             <CheckCircle className="mr-2 w-5 h-5" />
-            {saveTopicResponseMutation.isPending ? "Guardando..." : "Guardar Respuesta"}
+            {saveTopicResponseMutation.isPending ? 
+              `Guardando... ${isIOS() ? '(puede tardar más en iPhone)' : ''}` : 
+              "Guardar Respuesta"
+            }
           </Button>
         )}
 

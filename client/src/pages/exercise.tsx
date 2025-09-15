@@ -54,31 +54,127 @@ export default function Exercise() {
 
   const wordCount = writtenResponse.trim().split(/\s+/).filter(word => word.length > 0).length;
 
+  // Detectar iOS
+  const isIOS = () => {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+           (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
+  };
+
+  // Validar tamaño de archivo (iOS tiene límites más estrictos)
+  const validateAudioSize = (blob: Blob): { isValid: boolean; error?: string } => {
+    const maxSize = isIOS() ? 10 * 1024 * 1024 : 50 * 1024 * 1024; // 10MB para iOS, 50MB para otros
+    
+    if (blob.size === 0) {
+      return { isValid: false, error: "La grabación de audio está vacía" };
+    }
+    
+    if (blob.size > maxSize) {
+      const sizeMB = Math.round(blob.size / (1024 * 1024));
+      const maxMB = Math.round(maxSize / (1024 * 1024));
+      return { 
+        isValid: false, 
+        error: `El archivo de audio es muy grande (${sizeMB}MB). Máximo permitido: ${maxMB}MB` 
+      };
+    }
+    
+    return { isValid: true };
+  };
+
   // Función para convertir audio blob a base64
   const audioToBase64 = (audioBlob: Blob): Promise<string> => {
     return new Promise((resolve, reject) => {
+      // Validar tamaño antes de convertir
+      const validation = validateAudioSize(audioBlob);
+      if (!validation.isValid) {
+        reject(new Error(validation.error));
+        return;
+      }
+      
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
+      
+      reader.onload = () => {
+        const result = reader.result as string;
+        console.log('Audio convertido a base64:', {
+          originalSize: audioBlob.size,
+          base64Size: result.length,
+          type: audioBlob.type,
+          iOS: isIOS()
+        });
+        resolve(result);
+      };
+      
+      reader.onerror = (error) => {
+        console.error('Error al convertir audio a base64:', error);
+        reject(new Error(`Error al procesar el audio: ${isIOS() ? 'Problema de compatibilidad con iOS' : 'Error de lectura'}`));
+      };
+      
       reader.readAsDataURL(audioBlob);
     });
   };
 
   const saveResponseMutation = useMutation({
     mutationFn: async (responseData: any) => {
-      const response = await fetch("/api/responses", {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(responseData),
+      console.log('Enviando respuesta de ejercicio:', {
+        studentName: responseData.studentName,
+        audioSize: responseData.audioData ? responseData.audioData.length : 0,
+        iOS: isIOS(),
+        timestamp: new Date().toISOString()
       });
       
-      if (!response.ok) {
-        throw new Error('Failed to save response');
-      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), isIOS() ? 60000 : 30000); // Más tiempo para iOS
       
-      return response.json();
+      try {
+        const response = await fetch("/api/responses", {
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(responseData),
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Error del servidor:', {
+            status: response.status,
+            statusText: response.statusText,
+            error: errorText,
+            iOS: isIOS()
+          });
+          
+          if (response.status === 413) {
+            throw new Error('El archivo de audio es muy grande. Inténtalo con una grabación más corta.');
+          } else if (response.status === 400) {
+            throw new Error('Datos inválidos. Verifica que hayas completado el ejercicio correctamente.');
+          } else if (response.status >= 500) {
+            throw new Error('Error del servidor. Inténtalo de nuevo en unos momentos.');
+          } else {
+            throw new Error(`Error al guardar (${response.status}). ${isIOS() ? 'Si usas iPhone, intenta con WiFi.' : 'Verifica tu conexión.'}`);
+          }
+        }
+        
+        const result = await response.json();
+        console.log('Respuesta de ejercicio guardada exitosamente:', result);
+        return result;
+        
+      } catch (error: any) {
+        clearTimeout(timeoutId);
+        
+        if (error.name === 'AbortError') {
+          throw new Error(`Tiempo agotado. ${isIOS() ? 'Los iPhones a veces necesitan más tiempo. Inténtalo con WiFi.' : 'Verifica tu conexión e inténtalo de nuevo.'}`);
+        }
+        
+        console.error('Error en mutación de ejercicio:', {
+          name: error.name,
+          message: error.message,
+          iOS: isIOS()
+        });
+        
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/responses'] });
@@ -102,6 +198,9 @@ export default function Exercise() {
     }
 
     try {
+      // Mostrar indicador de carga
+      console.log('Iniciando envío de ejercicio...');
+      
       // Convertir audio a base64
       const audioBase64 = await audioToBase64(audioBlob);
       
@@ -120,9 +219,31 @@ export default function Exercise() {
       await saveResponseMutation.mutateAsync(responseData);
       
       setShowFeedback(true);
-    } catch (error) {
-      console.error("Error saving response:", error);
-      alert("Error al guardar la respuesta. Por favor, inténtalo de nuevo.");
+      
+    } catch (error: any) {
+      console.error("Error completo al guardar ejercicio:", {
+        error: error,
+        message: error.message,
+        stack: error.stack,
+        iOS: isIOS(),
+        audioBlob: audioBlob ? { size: audioBlob.size, type: audioBlob.type } : null
+      });
+      
+      let errorMessage = "Error al guardar la respuesta.";
+      
+      if (error.message.includes('muy grande')) {
+        errorMessage = error.message + " Intenta grabar una respuesta más corta.";
+      } else if (error.message.includes('vacía')) {
+        errorMessage = "La grabación está vacía. Intenta grabar de nuevo.";
+      } else if (error.message.includes('Tiempo agotado')) {
+        errorMessage = error.message;
+      } else if (error.message.includes('compatibilidad')) {
+        errorMessage = error.message + " Intenta reiniciar la página.";
+      } else {
+        errorMessage = `${error.message || 'Error desconocido.'} ${isIOS() ? 'Si usas iPhone, intenta con Safari y WiFi.' : 'Verifica tu conexión e inténtalo de nuevo.'}`;
+      }
+      
+      alert(errorMessage);
     }
   };
 
